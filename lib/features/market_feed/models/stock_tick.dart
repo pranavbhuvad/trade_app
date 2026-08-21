@@ -6,14 +6,14 @@ class StockTick {
   final bool isUp;
   final DateTime timestamp;
 
-  StockTick({
+  const StockTick({
     required this.symbol,
     required this.ltp,
     required this.change,
     required this.changePercentage,
     required this.isUp,
-    DateTime? timestamp,
-  }) : timestamp = timestamp ?? DateTime.now();
+    required this.timestamp,
+  });
 
   StockTick copyWith({
     String? symbol,

@@ -1,23 +1,22 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/constants/app_stocks.dart';
 import '../models/watchlist_model.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Initialize sharedPreferencesProvider in main.dart');
+  throw UnimplementedError('Must override sharedPreferencesProvider in ProviderScope');
 });
 
 class WatchlistState {
-  final List<Watchlist> watchlists;
+  final List<WatchlistModel> watchlists;
   final String activeWatchlistId;
 
-  WatchlistState({
+  const WatchlistState({
     required this.watchlists,
     required this.activeWatchlistId,
   });
 
-  Watchlist? get activeWatchlist {
+  WatchlistModel? get activeWatchlist {
     try {
       return watchlists.firstWhere((w) => w.id == activeWatchlistId);
     } catch (_) {
@@ -26,7 +25,7 @@ class WatchlistState {
   }
 
   WatchlistState copyWith({
-    List<Watchlist>? watchlists,
+    List<WatchlistModel>? watchlists,
     String? activeWatchlistId,
   }) {
     return WatchlistState(
@@ -38,10 +37,10 @@ class WatchlistState {
 
 class WatchlistNotifier extends StateNotifier<WatchlistState> {
   final SharedPreferences _prefs;
-  static const String _storageKey = 'key_user_watchlists_v1';
+  static const String _storageKey = 'key_plain_watchlists_v1';
 
   WatchlistNotifier(this._prefs)
-      : super(WatchlistState(watchlists: [], activeWatchlistId: '')) {
+      : super(const WatchlistState(watchlists: [], activeWatchlistId: '')) {
     _loadWatchlists();
   }
 
@@ -49,7 +48,7 @@ class WatchlistNotifier extends StateNotifier<WatchlistState> {
     final rawJson = _prefs.getString(_storageKey);
     if (rawJson != null) {
       final List<dynamic> decoded = jsonDecode(rawJson);
-      final loaded = decoded.map((item) => Watchlist.fromMap(item)).toList();
+      final loaded = decoded.map((item) => WatchlistModel.fromMap(item)).toList();
       if (loaded.isNotEmpty) {
         state = WatchlistState(
           watchlists: loaded,
@@ -59,15 +58,14 @@ class WatchlistNotifier extends StateNotifier<WatchlistState> {
       }
     }
 
-    // Default initial watchlist if local storage is empty
-    final defaultWatchlist = Watchlist(
+    const defaultWatchlist = WatchlistModel(
       id: 'default_1',
-      name: 'Main Watchlist',
+      name: 'Nifty 50 Core',
       symbols: ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'SBIN'],
     );
-    state = WatchlistState(
+    state = const WatchlistState(
       watchlists: [defaultWatchlist],
-      activeWatchlistId: defaultWatchlist.id,
+      activeWatchlistId: 'default_1',
     );
     _saveToPrefs();
   }
@@ -83,7 +81,7 @@ class WatchlistNotifier extends StateNotifier<WatchlistState> {
 
   void createWatchlist(String name) {
     if (name.trim().isEmpty) return;
-    final newWatchlist = Watchlist(
+    final newWatchlist = WatchlistModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: name.trim(),
       symbols: [],
@@ -91,25 +89,6 @@ class WatchlistNotifier extends StateNotifier<WatchlistState> {
     state = state.copyWith(
       watchlists: [...state.watchlists, newWatchlist],
       activeWatchlistId: newWatchlist.id,
-    );
-    _saveToPrefs();
-  }
-
-  void renameWatchlist(String id, String newName) {
-    if (newName.trim().isEmpty) return;
-    final updated = state.watchlists.map((w) {
-      return w.id == id ? w.copyWith(name: newName.trim()) : w;
-    }).toList();
-    state = state.copyWith(watchlists: updated);
-    _saveToPrefs();
-  }
-
-  void deleteWatchlist(String id) {
-    if (state.watchlists.length <= 1) return; // Prevent deleting last remaining watchlist
-    final updated = state.watchlists.where((w) => w.id != id).toList();
-    state = state.copyWith(
-      watchlists: updated,
-      activeWatchlistId: updated.first.id,
     );
     _saveToPrefs();
   }

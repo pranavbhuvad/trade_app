@@ -12,14 +12,11 @@ import 'features/watchlist/providers/watchlist_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize SharedPreferences prior to running app
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
     ProviderScope(
       overrides: [
-        // Inject sharedPreferences instance into Riverpod provider
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: const TradeApp(),
@@ -33,7 +30,7 @@ class TradeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(390, 844), // Standard viewport reference
+      designSize: const Size(390, 844),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
@@ -72,7 +69,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Lazy-indexed stack preserves list scroll states across tab navigation
     final screens = [
       WatchlistScreen(onOpenTradeTicket: _openTradeTicket),
       LivePricesScreen(onOpenTradeTicket: _openTradeTicket),
@@ -99,11 +95,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           selectedFontSize: 12.sp,
           unselectedFontSize: 12.sp,
           type: BottomNavigationBarType.fixed,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
+          onTap: (index) => setState(() => _currentIndex = index),
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.bookmark_outline),

@@ -11,15 +11,15 @@ class OrderModel {
   final double totalAmount;
   final DateTime timestamp;
 
-  OrderModel({
+  const OrderModel({
     required this.id,
     required this.symbol,
     required this.side,
     required this.quantity,
     required this.executionPrice,
     required this.totalAmount,
-    DateTime? timestamp,
-  }) : timestamp = timestamp ?? DateTime.now();
+    required this.timestamp,
+  });
 
   Map<String, dynamic> toMap() {
     return {

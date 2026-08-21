@@ -15,45 +15,6 @@ class WatchlistScreen extends ConsumerWidget {
     required this.onOpenTradeTicket,
   });
 
-  void _showCreateWatchlistDialog(BuildContext context, WidgetRef ref) {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        title: Text(
-          'Create Watchlist',
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 16.sp),
-        ),
-        content: TextField(
-          controller: controller,
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 14.sp),
-          decoration: const InputDecoration(
-            hintText: 'e.g., Banking Stocks',
-            hintStyle: TextStyle(color: AppColors.textDisabled),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                ref
-                    .read(watchlistProvider.notifier)
-                    .createWatchlist(controller.text);
-                Navigator.pop(ctx);
-              }
-            },
-            child: const Text('Create'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showAddStockPicker(BuildContext context, WidgetRef ref, List<String> currentSymbols) {
     final available = AppStocks.symbols
         .where((s) => !currentSymbols.contains(s))
@@ -71,7 +32,7 @@ class WatchlistScreen extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.all(16.r),
             child: Text(
-              'Add Stock to Watchlist',
+              'Add Stock',
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 16.sp,
@@ -105,15 +66,44 @@ class WatchlistScreen extends ConsumerWidget {
                       size: 20.sp,
                     ),
                     onTap: () {
-                      ref
-                          .read(watchlistProvider.notifier)
-                          .addStockToActive(symbol);
+                      ref.read(watchlistProvider.notifier).addStockToActive(symbol);
                       Navigator.pop(ctx);
                     },
                   );
                 },
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _showCreateDialog(BuildContext context, WidgetRef ref) {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.cardBackground,
+        title: Text('Create Watchlist', style: TextStyle(color: AppColors.textPrimary, fontSize: 16.sp)),
+        content: TextField(
+          controller: controller,
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 14.sp),
+          decoration: const InputDecoration(
+            hintText: 'e.g., Banking Stocks',
+            hintStyle: TextStyle(color: AppColors.textDisabled),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.trim().isNotEmpty) {
+                ref.read(watchlistProvider.notifier).createWatchlist(controller.text);
+                Navigator.pop(ctx);
+              }
+            },
+            child: const Text('Create'),
+          ),
         ],
       ),
     );
@@ -147,7 +137,6 @@ class WatchlistScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          // Watchlist Selector Bar
           Container(
             height: 48.h,
             color: AppColors.cardBackground,
@@ -162,20 +151,14 @@ class WatchlistScreen extends ConsumerWidget {
                       final isSelected = item.id == watchlistState.activeWatchlistId;
 
                       return GestureDetector(
-                        onTap: () {
-                          ref
-                              .read(watchlistProvider.notifier)
-                              .selectWatchlist(item.id);
-                        },
+                        onTap: () => ref.read(watchlistProvider.notifier).selectWatchlist(item.id),
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             border: Border(
                               bottom: BorderSide(
-                                color: isSelected
-                                    ? AppColors.primaryBlue
-                                    : Colors.transparent,
+                                color: isSelected ? AppColors.primaryBlue : Colors.transparent,
                                 width: 2.h,
                               ),
                             ),
@@ -183,11 +166,8 @@ class WatchlistScreen extends ConsumerWidget {
                           child: Text(
                             item.name,
                             style: TextStyle(
-                              color: isSelected
-                                  ? AppColors.primaryBlue
-                                  : AppColors.textSecondary,
-                              fontWeight:
-                                  isSelected ? FontWeight.bold : FontWeight.normal,
+                              color: isSelected ? AppColors.primaryBlue : AppColors.textSecondary,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                               fontSize: 13.sp,
                             ),
                           ),
@@ -197,39 +177,18 @@ class WatchlistScreen extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.create_new_folder_outlined,
-                      color: AppColors.textSecondary, size: 20.sp),
-                  onPressed: () => _showCreateWatchlistDialog(context, ref),
+                  icon: Icon(Icons.create_new_folder_outlined, color: AppColors.textSecondary, size: 20.sp),
+                  onPressed: () => _showCreateDialog(context, ref),
                 ),
               ],
             ),
           ),
-
-          // Watchlist Stock List View with Drag-Reorder support
           Expanded(
             child: symbols.isEmpty
                 ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.format_list_bulleted,
-                            color: AppColors.textDisabled, size: 48.sp),
-                        SizedBox(height: 12.h),
-                        Text(
-                          'This watchlist is empty.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        ElevatedButton.icon(
-                          onPressed: () =>
-                              _showAddStockPicker(context, ref, symbols),
-                          icon: Icon(Icons.add, size: 16.sp),
-                          label: const Text('Add Stocks'),
-                        ),
-                      ],
+                    child: Text(
+                      'This watchlist is empty.',
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 14.sp),
                     ),
                   )
                 : CustomScrollView(
@@ -242,19 +201,13 @@ class WatchlistScreen extends ConsumerWidget {
                               key: ValueKey(symbol),
                               symbol: symbol,
                               onTap: () => onOpenTradeTicket(symbol),
-                              onRemove: () {
-                                ref
-                                    .read(watchlistProvider.notifier)
-                                    .removeStockFromActive(symbol);
-                              },
+                              onRemove: () => ref.read(watchlistProvider.notifier).removeStockFromActive(symbol),
                             );
                           },
                           childCount: symbols.length,
                         ),
                         onReorder: (oldIndex, newIndex) {
-                          ref
-                              .read(watchlistProvider.notifier)
-                              .reorderActiveStocks(oldIndex, newIndex);
+                          ref.read(watchlistProvider.notifier).reorderActiveStocks(oldIndex, newIndex);
                         },
                       ),
                     ],

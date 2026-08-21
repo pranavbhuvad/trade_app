@@ -8,7 +8,7 @@ enum HoldingsSortType { pnl, symbol, currentValue }
 
 class HoldingsNotifier extends StateNotifier<List<HoldingModel>> {
   final SharedPreferences _prefs;
-  static const String _storageKey = 'key_user_holdings_v1';
+  static const String _storageKey = 'key_plain_holdings_v1';
 
   HoldingsNotifier(this._prefs) : super([]) {
     _loadHoldings();
@@ -20,8 +20,7 @@ class HoldingsNotifier extends StateNotifier<List<HoldingModel>> {
       final List<dynamic> decoded = jsonDecode(rawJson);
       state = decoded.map((item) => HoldingModel.fromMap(item)).toList();
     } else {
-      // Default demo holdings on clean launch
-      state = [
+      state = const [
         HoldingModel(symbol: 'RELIANCE', quantity: 10, avgCost: 2850.00),
         HoldingModel(symbol: 'TCS', quantity: 5, avgCost: 3750.00),
         HoldingModel(symbol: 'INFY', quantity: 15, avgCost: 1480.00),
@@ -35,7 +34,6 @@ class HoldingsNotifier extends StateNotifier<List<HoldingModel>> {
     await _prefs.setString(_storageKey, jsonEncode(rawList));
   }
 
-  /// Calculates weighted average buy price or updates holding position upon trade execution
   void recordTrade({
     required String symbol,
     required int quantity,
@@ -65,14 +63,13 @@ class HoldingsNotifier extends StateNotifier<List<HoldingModel>> {
         ];
       }
     } else {
-      // Sell Order Logic
       if (existingIndex >= 0) {
         final existing = state[existingIndex];
         final newQty = existing.quantity - quantity;
 
         final updatedList = List<HoldingModel>.from(state);
         if (newQty <= 0) {
-          updatedList.removeAt(existingIndex); // Remove position if quantity drops to 0
+          updatedList.removeAt(existingIndex);
         } else {
           updatedList[existingIndex] = existing.copyWith(quantity: newQty);
         }

@@ -25,14 +25,14 @@ class _StockRowItemState extends ConsumerState<StockRowItem>
     with SingleTickerProviderStateMixin {
   late AnimationController _flashController;
   late Animation<Color?> _colorAnimation;
-  double? _previousLtp;
+  double? _lastLtp;
 
   @override
   void initState() {
     super.initState();
     _flashController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 300),
     );
     _colorAnimation = ColorTween(
       begin: Colors.transparent,
@@ -65,10 +65,10 @@ class _StockRowItemState extends ConsumerState<StockRowItem>
     final tick = ref.watch(singleStockTickProvider(widget.symbol));
 
     if (tick != null) {
-      if (_previousLtp != null && _previousLtp != tick.ltp) {
-        _triggerFlash(tick.ltp >= _previousLtp!);
+      if (_lastLtp != null && _lastLtp != tick.ltp) {
+        _triggerFlash(tick.ltp >= _lastLtp!);
       }
-      _previousLtp = tick.ltp;
+      _lastLtp = tick.ltp;
     }
 
     final ltp = tick?.ltp ?? 0.0;

@@ -5,7 +5,7 @@ class HoldingModel {
   final int quantity;
   final double avgCost;
 
-  HoldingModel({
+  const HoldingModel({
     required this.symbol,
     required this.quantity,
     required this.avgCost,

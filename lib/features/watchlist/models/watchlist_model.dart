@@ -1,22 +1,22 @@
 import 'dart:convert';
 
-class Watchlist {
+class WatchlistModel {
   final String id;
   final String name;
   final List<String> symbols;
 
-  Watchlist({
+  const WatchlistModel({
     required this.id,
     required this.name,
     required this.symbols,
   });
 
-  Watchlist copyWith({
+  WatchlistModel copyWith({
     String? id,
     String? name,
     List<String>? symbols,
   }) {
-    return Watchlist(
+    return WatchlistModel(
       id: id ?? this.id,
       name: name ?? this.name,
       symbols: symbols ?? this.symbols,
@@ -31,8 +31,8 @@ class Watchlist {
     };
   }
 
-  factory Watchlist.fromMap(Map<String, dynamic> map) {
-    return Watchlist(
+  factory WatchlistModel.fromMap(Map<String, dynamic> map) {
+    return WatchlistModel(
       id: map['id'] as String,
       name: map['name'] as String,
       symbols: List<String>.from(map['symbols'] as List),
@@ -41,6 +41,6 @@ class Watchlist {
 
   String toJson() => json.encode(toMap());
 
-  factory Watchlist.fromJson(String source) =>
-      Watchlist.fromMap(json.decode(source) as Map<String, dynamic>);
+  factory WatchlistModel.fromJson(String source) =>
+      WatchlistModel.fromMap(json.decode(source) as Map<String, dynamic>);
 }
